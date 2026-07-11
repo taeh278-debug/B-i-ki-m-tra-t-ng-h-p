@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bài Kiểm Tra Ngữ Pháp Tiếng Anh</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  :root{
+    --paper:#f3f1e8;
+    --paper-line:#d8d3c2;
+    --ink:#20263f;
+    --ink-soft:#4b5270;
+    --red:#b83227;
+    --red-dark:#8f2019;
+    --green:#2f7a4f;
+    --highlight:#f2d94e;
+  }
+  body{ background:var(--paper); font-family:'Times New Roman', Times, serif; color:var(--ink); }
+  * { font-family:'Times New Roman', Times, serif !important; }
+  .font-hand{ font-family:'Times New Roman', Times, serif; }
+  .font-marker{ font-family:'Times New Roman', Times, serif; }
+  /* nền giấy kẻ ngang mờ */
+  .ruled{
+    background-image: repeating-linear-gradient(to bottom, transparent, transparent 35px, var(--paper-line) 35px, var(--paper-line) 36px);
+  }
+  .paper-card{
+    background:#fbfaf5;
+    border:1px solid #e3ddc7;
+    box-shadow: 0 1px 0 #e3ddc7, 0 10px 24px -12px rgba(32,38,63,0.25);
+  }
+  .option-btn{
+    transition: all .15s ease;
+    border:2px solid #d8d3c2;
+  }
+  .option-btn:hover{ border-color:var(--ink-soft); transform: translateX(2px); }
+  .option-btn.selected{
+    border-color: var(--ink);
+    background: #eef0ff;
+  }
+  .option-btn.correct{
+    border-color: var(--green);
+    background: #e6f4ea;
+  }
+  .option-btn.wrong{
+    border-color: var(--red);
+    background: #fbe9e7;
+  }
+  /* dấu tick / gạch chéo kiểu viết tay bằng bút đỏ */
+  .mark-check, .mark-cross{
+    font-family:'Caveat',cursive;
+    font-weight:700;
+  }
+  .mark-check{ color:var(--green); }
+  .mark-cross{ color:var(--red); }
+
+  ::-webkit-scrollbar{ width:8px; }
+  ::-webkit-scrollbar-thumb{ background:#c9c2a8; border-radius:4px; }
+
+  .stamp{
+    border:4px solid var(--red);
+    color:var(--red);
+    transform: rotate(-8deg);
+    font-family:'Kalam',cursive;
+  }
+
+  .nav-dot{
+    width:34px;height:34px;
+    display:flex;align-items:center;justify-content:center;
+    border:2px solid #d8d3c2;
+    font-family:'Kalam',cursive;
+    font-size:14px;
+  }
+  .nav-dot.answered{ background:#e2e6ff; border-color:var(--ink-soft); }
+  .nav-dot.current{ border-color:var(--ink); box-shadow: 0 0 0 2px var(--ink); }
+  .nav-dot.correct{ background:#e6f4ea; border-color:var(--green); color:var(--green); }
+  .nav-dot.wrong{ background:#fbe9e7; border-color:var(--red); color:var(--red); }
+
+  @media (prefers-reduced-motion: reduce){
+    *{ transition:none !important; animation:none !important; }
+  }
+</style>
+</head>
+<body class="min-h-screen ruled">
+
+<div id="app" class="max-w-3xl mx-auto px-4 py-8 md:py-12"></div>
+
+<script>
+/* =========================================================================
+   DỮ LIỆU CÂU HỎI
+   - type "mcq": câu trắc nghiệm 4 đáp án A/B/C/D
+   - type "fill": câu tự luận chia động từ, chấm bằng cách so khớp văn bản
+   ========================================================================= */
+const QUESTIONS = [
+  // ---- I. Thì và ngữ pháp (18 câu) ----
+  { id:1, type:"mcq", group:"Thì & Ngữ pháp", text:"The sun _______ in the East and sets in the West.",
+    options:{A:"rises", B:"rose", C:"is rising", D:"will rise"}, answer:"A" },
+  { id:2, type:"mcq", group:"Thì & Ngữ pháp", text:"Listen! Someone _______ the piano in the next room.",
+    options:{A:"play", B:"is playing", C:"played", D:"plays"}, answer:"B" },
+  { id:3, type:"mcq", group:"Thì & Ngữ pháp", text:"I _______ my old teacher at the supermarket yesterday.",
+    options:{A:"meet", B:"am meeting", C:"met", D:"will meet"}, answer:"C" },
+  { id:4, type:"mcq", group:"Thì & Ngữ pháp", text:"While my mother was cooking, my father _______ the garden.",
+    options:{A:"water", B:"is watering", C:"was watering", D:"will water"}, answer:"C" },
+  { id:5, type:"mcq", group:"Thì & Ngữ pháp", text:"I think it _______ tomorrow, so take your umbrella.",
+    options:{A:"will rain", B:"is going to rain", C:"rains", D:"rained"}, answer:"A" },
+  { id:6, type:"mcq", group:"Thì & Ngữ pháp", text:"Look at those clouds! It _______ soon.",
+    options:{A:"will rain", B:"is going to rain", C:"rains", D:"rained"}, answer:"B" },
+  { id:7, type:"mcq", group:"Thì & Ngữ pháp", text:"We _______ in this house since 2010.",
+    options:{A:"live", B:"lived", C:"have lived", D:"are living"}, answer:"C" },
+  { id:8, type:"mcq", group:"Thì & Ngữ pháp", text:"My brother _______ to the gym every morning.",
+    options:{A:"go", B:"goes", C:"is going", D:"went"}, answer:"B" },
+  { id:9, type:"mcq", group:"Thì & Ngữ pháp", text:"At the moment, we _______ for our final exam.",
+    options:{A:"study", B:"are studying", C:"studied", D:"will study"}, answer:"B" },
+  { id:10, type:"mcq", group:"Thì & Ngữ pháp", text:"Three years ago, they _______ a small house in the countryside.",
+    options:{A:"buy", B:"are buying", C:"bought", D:"will buy"}, answer:"C" },
+  { id:11, type:"mcq", group:"Thì & Ngữ pháp", text:"What _______ you doing at 8 PM last night?",
+    options:{A:"are", B:"were", C:"do", D:"did"}, answer:"B" },
+  { id:12, type:"mcq", group:"Thì & Ngữ pháp", text:"The phone is ringing. I _______ it.",
+    options:{A:"will answer", B:"answer", C:"am answering", D:"answered"}, answer:"A" },
+  { id:13, type:"mcq", group:"Thì & Ngữ pháp", text:"We have already bought the tickets. We _______ a movie tonight.",
+    options:{A:"will watch", B:"are going to watch", C:"watch", D:"watched"}, answer:"B" },
+  { id:14, type:"mcq", group:"Thì & Ngữ pháp", text:"I _______ this movie three times already.",
+    options:{A:"see", B:"saw", C:"have seen", D:"am seeing"}, answer:"C" },
+  { id:15, type:"mcq", group:"Thì & Ngữ pháp", text:"She _______ English every Tuesday and Thursday.",
+    options:{A:"study", B:"studies", C:"is studying", D:"studied"}, answer:"B" },
+  { id:16, type:"mcq", group:"Thì & Ngữ pháp", text:"Don't make noise! The baby _______ right now.",
+    options:{A:"sleep", B:"sleeps", C:"is sleeping", D:"slept"}, answer:"C" },
+  { id:17, type:"mcq", group:"Thì & Ngữ pháp", text:"They _______ on a new project these days.",
+    options:{A:"work", B:"are working", C:"worked", D:"will work"}, answer:"B" },
+  { id:18, type:"mcq", group:"Thì & Ngữ pháp", text:"She _______ her homework yet.",
+    options:{A:"doesn't finish", B:"isn't finishing", C:"hasn't finished", D:"didn't finish"}, answer:"C" },
+
+  // ---- II. Phát âm đuôi -s/-es và -ed (12 câu) ----
+  { id:19, type:"mcq", group:"Phát âm -s/-ed", text:"Từ nào có phần gạch chân được phát âm khác với các từ còn lại?",
+    options:{A:"books", B:"cups", C:"cats", D:"dogs"}, answer:"D" },
+  { id:20, type:"mcq", group:"Phát âm -s/-ed", text:"Từ nào có phần gạch chân được phát âm khác với các từ còn lại?",
+    options:{A:"boxes", B:"watches", C:"dishes", D:"pens"}, answer:"D" },
+  { id:21, type:"mcq", group:"Phát âm -s/-ed", text:"Từ nào có phần gạch chân được phát âm khác với các từ còn lại?",
+    options:{A:"laughs", B:"graphs", C:"coughs", D:"trees"}, answer:"D" },
+  { id:22, type:"mcq", group:"Phát âm -s/-ed", text:"Từ nào có phần gạch chân được phát âm khác với các từ còn lại?",
+    options:{A:"loves", B:"plays", C:"helps", D:"runs"}, answer:"C" },
+  { id:23, type:"mcq", group:"Phát âm -s/-ed", text:"Từ nào có phần gạch chân được phát âm khác với các từ còn lại?",
+    options:{A:"students", B:"books", C:"maps", D:"pens"}, answer:"D" },
+  { id:24, type:"mcq", group:"Phát âm -s/-ed", text:"Từ nào có phần gạch chân được phát âm khác với các từ còn lại?",
+    options:{A:"hats", B:"cups", C:"bags", D:"desks"}, answer:"C" },
+  { id:25, type:"mcq", group:"Phát âm -s/-ed", text:"Từ nào có phần gạch chân được phát âm khác với các từ còn lại?",
+    options:{A:"watched", B:"cleaned", C:"filled", D:"played"}, answer:"A" },
+  { id:26, type:"mcq", group:"Phát âm -s/-ed", text:"Từ nào có phần gạch chân được phát âm khác với các từ còn lại?",
+    options:{A:"wanted", B:"visited", C:"helped", D:"decided"}, answer:"C" },
+  { id:27, type:"mcq", group:"Phát âm -s/-ed", text:"Từ nào có phần gạch chân được phát âm khác với các từ còn lại?",
+    options:{A:"stopped", B:"looked", C:"missed", D:"loved"}, answer:"D" },
+  { id:28, type:"mcq", group:"Phát âm -s/-ed", text:"Từ nào có phần gạch chân được phát âm khác với các từ còn lại?",
+    options:{A:"needed", B:"painted", C:"started", D:"washed"}, answer:"D" },
+  { id:29, type:"mcq", group:"Phát âm -s/-ed", text:"Từ nào có phần gạch chân được phát âm khác với các từ còn lại?",
+    options:{A:"lived", B:"played", C:"rained", D:"looked"}, answer:"D" },
+  { id:30, type:"mcq", group:"Phát âm -s/-ed", text:"Từ nào có phần gạch chân được phát âm khác với các từ còn lại?",
+    options:{A:"asked", B:"cooked", C:"waited", D:"kissed"}, answer:"C" },
+
+  // ---- III. Tự luận - Chia động từ (10 câu) ----
+  { id:31, type:"fill", group:"Chia động từ", text:"When I arrived home, my parents __________ (have) dinner.",
+    answer:"were having" },
+  { id:32, type:"fill", group:"Chia động từ", text:"I promise I __________ (not tell) anyone your secret.",
+    answer:"won't tell", altAnswers:["will not tell"] },
+  { id:33, type:"fill", group:"Chia động từ", text:"He has a lot of work. He __________ (go to) stay at the office late tonight.",
+    answer:"is going to" },
+  { id:34, type:"fill", group:"Chia động từ", text:"How long __________ (you / know) each other?",
+    answer:"have you known" },
+  { id:35, type:"fill", group:"Chia động từ", text:"The water __________ (boil) at 100 degrees Celsius.",
+    answer:"boils" },
+  { id:36, type:"fill", group:"Chia động từ", text:"Where __________ (you / go) on your last vacation?",
+    answer:"did you go" },
+  { id:37, type:"fill", group:"Chia động từ", text:"I __________ (watch) TV when the light went out.",
+    answer:"was watching" },
+  { id:38, type:"fill", group:"Chia động từ", text:"Wait! I __________ (help) you with those heavy bags.",
+    answer:"will help" },
+  { id:39, type:"fill", group:"Chia động từ", text:"Yesterday, I __________ (go) to the park and met my friends.",
+    answer:"went" },
+  { id:40, type:"fill", group:"Chia động từ", text:"This is the best book I __________ (ever / read).",
+    answer:"have ever read" },
+];
+
+/* =========================================================================
+   TIỆN ÍCH
+   ========================================================================= */
+
+// Xáo trộn mảng theo thuật toán Fisher-Yates
+function shuffle(arr){
+  const a = arr.slice();
+  for(let i = a.length - 1; i > 0; i--){
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+// Chuẩn hoá chuỗi để so khớp câu tự luận (bỏ khoảng trắng thừa, chữ thường, bỏ dấu nháy đơn kiểu khác nhau)
+function normalize(str){
+  return str
+    .toLowerCase()
+    .replace(/’/g, "'")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function isFillCorrect(q, userText){
+  if(!userText) return false;
+  const candidates = [q.answer, ...(q.altAnswers || [])].map(normalize);
+  return candidates.includes(normalize(userText));
+}
+
+/* =========================================================================
+   TRẠNG THÁI ỨNG DỤNG
+   ========================================================================= */
+let state = {
+  order: [],        // danh sách câu hỏi đã xáo trộn
+  current: 0,        // chỉ số câu hiện tại
+  answers: {},        // { questionId: "A" | "văn bản người dùng nhập" }
+  submitted: false,
+};
+
+function newAttempt(){
+  state = {
+    order: shuffle(QUESTIONS),
+    current: 0,
+    answers: {},
+    submitted: false,
+  };
+  render();
+}
+
+/* =========================================================================
+   RENDER
+   ========================================================================= */
+const app = document.getElementById('app');
+
+function render(){
+  if(state.submitted){
+    renderResult();
+  } else {
+    renderQuiz();
+  }
+}
+
+function renderHeader(){
+  const answeredCount = Object.keys(state.answers).length;
+  const total = state.order.length;
+  const pct = Math.round((answeredCount / total) * 100);
+  return `
+    <div class="mb-8">
+      <div class="flex items-end justify-between mb-1">
+        <h1 class="font-marker text-3xl md:text-4xl text-[var(--ink)]">Bài Kiểm Tra Ngữ Pháp</h1>
+        <span class="font-hand text-2xl text-[var(--ink-soft)]">${answeredCount}/${total} câu</span>
+      </div>
+      <div class="w-full h-3 bg-[#e3ddc7] rounded-full overflow-hidden border border-[#d8d3c2]">
+        <div class="h-full bg-[var(--red)] transition-all duration-300" style="width:${pct}%"></div>
+      </div>
+    </div>
+  `;
+}
+
+function renderNavGrid(){
+  const dots = state.order.map((q, idx) => {
+    const answered = state.answers[q.id] !== undefined;
+    const isCurrent = idx === state.current;
+    let cls = "nav-dot rounded-md cursor-pointer";
+    if(isCurrent) cls += " current";
+    else if(answered) cls += " answered";
+    return `<div class="${cls}" data-nav="${idx}">${idx + 1}</div>`;
+  }).join('');
+  return `<div class="flex flex-wrap gap-2 mb-8">${dots}</div>`;
+}
+
+function renderQuiz(){
+  const q = state.order[state.current];
+  const userAns = state.answers[q.id];
+
+  let optionsHtml = '';
+  if(q.type === 'mcq'){
+    optionsHtml = Object.entries(q.options).map(([key, val]) => {
+      const selected = userAns === key ? 'selected' : '';
+      return `
+        <button data-choice="${key}" class="option-btn ${selected} w-full text-left rounded-lg px-4 py-3 mb-3 flex items-center gap-3">
+          <span class="font-marker text-lg w-7 h-7 flex items-center justify-center rounded-full border border-[var(--ink-soft)] flex-shrink-0">${key}</span>
+          <span class="text-base">${val}</span>
+        </button>
+      `;
+    }).join('');
+  } else {
+    optionsHtml = `
+      <input
+        id="fillInput"
+        type="text"
+        autocomplete="off"
+        placeholder="Nhập câu trả lời của bạn..."
+        value="${userAns ? userAns.replace(/"/g, '&quot;') : ''}"
+        class="font-hand text-2xl w-full border-b-2 border-[var(--ink-soft)] bg-transparent px-2 py-2 focus:outline-none focus:border-[var(--ink)]"
+      />
+      <p class="text-xs text-[var(--ink-soft)] mt-2">* Viết đầy đủ dạng động từ đúng để điền vào chỗ trống.</p>
+    `;
+  }
+
+  app.innerHTML = `
+    ${renderHeader()}
+    ${renderNavGrid()}
+    <div class="paper-card rounded-2xl p-6 md:p-8 mb-6">
+      <span class="inline-block text-xs font-semibold tracking-wide uppercase text-[var(--ink-soft)] bg-[#eceadd] px-2 py-1 rounded mb-3">${q.group}</span>
+      <p class="text-lg md:text-xl font-medium leading-relaxed mb-6">
+        <span class="font-hand text-2xl text-[var(--red)] mr-1">Câu ${state.current + 1}.</span>
+        ${q.text}
+      </p>
+      ${optionsHtml}
+    </div>
+
+    <div class="flex items-center justify-between gap-3">
+      <button id="prevBtn" ${state.current === 0 ? 'disabled' : ''}
+        class="font-marker px-5 py-2.5 rounded-lg border-2 border-[var(--ink)] text-[var(--ink)] disabled:opacity-30 disabled:cursor-not-allowed hover:bg-[var(--ink)] hover:text-white transition">
+        ← Câu trước
+      </button>
+
+      ${state.current === state.order.length - 1 ? `
+        <button id="submitBtn"
+          class="font-marker px-6 py-2.5 rounded-lg bg-[var(--red)] text-white hover:bg-[var(--red-dark)] transition">
+          Nộp bài ✔
+        </button>
+      ` : `
+        <button id="nextBtn"
+          class="font-marker px-6 py-2.5 rounded-lg bg-[var(--ink)] text-white hover:bg-[var(--ink-soft)] transition">
+          Câu tiếp →
+        </button>
+      `}
+    </div>
+  `;
+
+  attachQuizEvents(q);
+}
+
+function attachQuizEvents(q){
+  // Chọn đáp án trắc nghiệm
+  app.querySelectorAll('[data-choice]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.answers[q.id] = btn.getAttribute('data-choice');
+      render();
+    });
+  });
+
+  // Nhập câu trả lời tự luận
+  const fillInput = document.getElementById('fillInput');
+  if(fillInput){
+    fillInput.addEventListener('input', (e) => {
+      state.answers[q.id] = e.target.value;
+    });
+    fillInput.focus();
+    // đưa con trỏ về cuối
+    const val = fillInput.value;
+    fillInput.value = '';
+    fillInput.value = val;
+  }
+
+  // Điều hướng
+  document.getElementById('prevBtn').addEventListener('click', () => {
+    if(state.current > 0){ state.current--; render(); }
+  });
+  const nextBtn = document.getElementById('nextBtn');
+  if(nextBtn){
+    nextBtn.addEventListener('click', () => {
+      if(state.current < state.order.length - 1){ state.current++; render(); }
+    });
+  }
+  const submitBtn = document.getElementById('submitBtn');
+  if(submitBtn){
+    submitBtn.addEventListener('click', handleSubmit);
+  }
+
+  app.querySelectorAll('[data-nav]').forEach(dot => {
+    dot.addEventListener('click', () => {
+      state.current = parseInt(dot.getAttribute('data-nav'), 10);
+      render();
+    });
+  });
+}
+
+function handleSubmit(){
+  const unanswered = state.order.length - Object.keys(state.answers).length;
+  if(unanswered > 0){
+    const ok = confirm(`Bạn còn ${unanswered} câu chưa trả lời. Bạn có chắc chắn muốn nộp bài không?`);
+    if(!ok) return;
+  }
+  state.submitted = true;
+  render();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+/* =========================================================================
+   MÀN HÌNH KẾT QUẢ
+   ========================================================================= */
+function renderResult(){
+  let correctCount = 0;
+  const rows = state.order.map((q, idx) => {
+    const userAns = state.answers[q.id];
+    let isCorrect;
+    let userDisplay;
+    let correctDisplay;
+
+    if(q.type === 'mcq'){
+      isCorrect = userAns === q.answer;
+      userDisplay = userAns ? `${userAns}. ${q.options[userAns]}` : '(bỏ trống)';
+      correctDisplay = `${q.answer}. ${q.options[q.answer]}`;
+    } else {
+      isCorrect = isFillCorrect(q, userAns);
+      userDisplay = userAns && userAns.trim() ? userAns : '(bỏ trống)';
+      correctDisplay = q.answer;
+    }
+
+    if(isCorrect) correctCount++;
+
+    return { idx, q, isCorrect, userDisplay, correctDisplay };
+  });
+
+  const total = state.order.length;
+  const scoreOn10 = (correctCount / total * 10).toFixed(1);
+
+  const rowsHtml = rows.map(r => `
+    <div class="paper-card rounded-xl p-4 md:p-5 mb-3 ${r.isCorrect ? '' : 'border-l-4 border-l-[var(--red)]'}">
+      <div class="flex items-start justify-between gap-3">
+        <span class="inline-block text-xs font-semibold tracking-wide uppercase text-[var(--ink-soft)] bg-[#eceadd] px-2 py-1 rounded mb-2">${r.q.group}</span>
+        <span class="mark-${r.isCorrect ? 'check' : 'cross'} text-3xl leading-none">${r.isCorrect ? '✓' : '✗'}</span>
+      </div>
+      <p class="font-medium mb-3">
+        <span class="font-hand text-xl text-[var(--red)] mr-1">Câu ${r.idx + 1}.</span>
+        ${r.q.text}
+      </p>
+      <p class="text-sm mb-1">
+        <span class="text-[var(--ink-soft)]">Bạn chọn:</span>
+        <span class="font-semibold ${r.isCorrect ? 'text-[var(--green)]' : 'text-[var(--red)]'}">${r.userDisplay}</span>
+      </p>
+      ${!r.isCorrect ? `
+        <p class="text-sm">
+          <span class="text-[var(--ink-soft)]">Đáp án đúng:</span>
+          <span class="font-semibold text-[var(--green)]">${r.correctDisplay}</span>
+        </p>
+      ` : ''}
+    </div>
+  `).join('');
+
+  app.innerHTML = `
+    <div class="text-center mb-8">
+      <h1 class="font-marker text-3xl md:text-4xl mb-4">Kết Quả Bài Làm</h1>
+      <div class="inline-flex flex-col items-center justify-center w-40 h-40 rounded-full stamp mx-auto mb-4">
+        <span class="text-4xl font-bold">${correctCount}/${total}</span>
+        <span class="text-sm">điểm ${scoreOn10}/10</span>
+      </div>
+      <p class="text-[var(--ink-soft)]">${
+        correctCount === total ? 'Xuất sắc! Bạn đã trả lời đúng tất cả các câu.' :
+        correctCount >= total * 0.8 ? 'Rất tốt! Bạn nắm chắc phần lớn kiến thức.' :
+        correctCount >= total * 0.5 ? 'Khá ổn, hãy xem lại những câu sai bên dưới nhé.' :
+        'Cần ôn tập thêm. Xem chi tiết các câu sai bên dưới.'
+      }</p>
+      <button id="retryBtn" class="mt-5 font-marker px-6 py-2.5 rounded-lg bg-[var(--ink)] text-white hover:bg-[var(--ink-soft)] transition">
+        ↻ Làm lại (xáo trộn câu hỏi mới)
+      </button>
+    </div>
+
+    <div>${rowsHtml}</div>
+  `;
+
+  document.getElementById('retryBtn').addEventListener('click', newAttempt);
+}
+
+/* =========================================================================
+   KHỞI CHẠY
+   ========================================================================= */
+newAttempt();
+</script>
+</body>
+</html>
